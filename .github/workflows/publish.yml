@@ -1,9 +1,9 @@
-# This workflow publishes articles only after changes reach the main branch.
+# This workflow publishes articles to dev.to when posts change on main,
+# and can also be triggered manually from the Actions tab (or `gh workflow run publish.yml`).
 #
 # Required secrets:
 # - DEVTO_TOKEN: your dev.to API key
 # - GH_TOKEN: fine-grained PAT with Contents: Read and write
-#             (only needed for the publish job)
 
 name: publish
 
@@ -12,6 +12,16 @@ on:
     branches: [main]
     paths:
       - 'posts/*.md'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run without publishing changes to dev.to'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 concurrency:
   group: devto-publish
@@ -20,6 +30,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
 
@@ -28,6 +39,12 @@ jobs:
       GIT_COMMITTER_EMAIL: "a.mehraji75@gmail.com"
 
     steps:
+      - name: Ensure workflow runs on main branch
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::This workflow must be run from the main branch (current ref: $GITHUB_REF)."
+          exit 1
+
       - uses: actions/checkout@v7
 
       - name: Publish articles on dev.to
@@ -39,4 +56,4 @@ jobs:
           files: 'posts/*.md'
           branch: main
           conventional_commits: true
-          dry_run: false
+          dry_run: ${{ inputs.dry_run == true }}
