@@ -1,5 +1,4 @@
-# This workflow will push and update articles on dev.to each time a new
-# commit is pushed to the main branch.
+# This workflow publishes articles only after changes reach the main branch.
 #
 # Required secrets:
 # - DEVTO_TOKEN: your dev.to API key
@@ -11,21 +10,22 @@ name: publish
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
+    paths:
+      - 'posts/**/*.md'
+
+concurrency:
+  group: devto-publish
+  cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
 
     env:
       GIT_COMMITTER_NAME: "a.mehraji"
       GIT_COMMITTER_EMAIL: "a.mehraji75@gmail.com"
-
-    outputs:
-      result_summary: ${{ steps.publish_devto.outputs.result_summary }}
 
     steps:
       - uses: actions/checkout@v7
@@ -40,21 +40,3 @@ jobs:
           branch: main
           conventional_commits: true
           dry_run: false
-
-  comment:
-    needs: publish
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
-
-    steps:
-      - name: Comment PR with publish result
-        uses: actions-ecosystem/action-create-comment@v1
-        with:
-          github_token: ${{ github.token }}
-          body: |
-            Changes result:
-            ```
-            ${{ needs.publish.outputs.result_summary }}
-            ```
