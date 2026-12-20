@@ -1,8 +1,8 @@
 ---
 title: Mirror a Repository into a Subdirectory with Git Subtree
 published: true
-description: Git Subtree can keep one repository synchronized inside a subdirectory of another repository.
-tags: git
+description: Today I Learned about Git Subtree.
+tags: 'git,github,gitlab'
 ---
 
 Git Subtree can keep one repository synchronized inside a subdirectory of another repository while preserving the source repository's commit history. This is useful when a project needs to be published as part of a larger repository without creating a separate destination repository.
